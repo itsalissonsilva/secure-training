@@ -1,0 +1,119 @@
+{
+  "training": 144,
+  "validation": 34,
+  "correct": 31,
+  "revision": 2,
+  "dataset_sha256": "10e8a802908b34f86e5da8ce962f3c806694bc98450a18f61851af59f324bede",
+  "model_sha256": "3e5716de513c0fef8a38da21a302cb627ab8355b4179b07ee82d7de0a129d67f",
+  "manifest_sha256": "a95aa38e07db091d20c853f27f9754b9ce5e9271e3ffe4f22feb5d74e05b0bdb",
+  "train_counts": [
+    48,
+    57,
+    39
+  ],
+  "confusion": [
+    [
+      11,
+      0,
+      0
+    ],
+    [
+      0,
+      11,
+      3
+    ],
+    [
+      0,
+      0,
+      9
+    ]
+  ],
+  "variants": {
+    "original": {
+      "correct": 31,
+      "changes": [],
+      "bytes": 1406,
+      "sha256": "3e5716de513c0fef8a38da21a302cb627ab8355b4179b07ee82d7de0a129d67f"
+    },
+    "rounded_1": {
+      "correct": 31,
+      "changes": [],
+      "bytes": 809,
+      "sha256": "41d9b60ccd0074396d600300bb2a69907fe5b7d0fb128ef2607deff3f47dd754"
+    },
+    "rounded_0": {
+      "correct": 31,
+      "changes": [
+        {
+          "row": 5,
+          "truth": 0,
+          "before": 0,
+          "after": 1,
+          "distances": [
+            [
+              2.717617366141164,
+              3.3640888328430627,
+              4.580344688856469
+            ],
+            [
+              3.3647182350786933,
+              3.1206039424869307,
+              4.4796858060556675
+            ]
+          ]
+        },
+        {
+          "row": 14,
+          "truth": 1,
+          "before": 2,
+          "after": 1,
+          "distances": [
+            [
+              5.676791635381004,
+              3.7678017978171807,
+              3.390468689105088
+            ],
+            [
+              5.901917508823894,
+              3.5101298980522135,
+              3.6123369134036487
+            ]
+          ]
+        }
+      ],
+      "bytes": 809,
+      "sha256": "08e9de01dff951bec254e78691903e5b670942926d4093c33e3f1a5e0a03171d"
+    }
+  },
+  "release_bytes": 2591,
+  "manifest_bytes": 408,
+  "manifest": {
+    "code_sha256": "f39e914f66eb9686e5876fc1dac24ad11f2b1d7166d9a1142a1de8d8d756b756",
+    "correct": 31,
+    "data_sha256": "10e8a802908b34f86e5da8ce962f3c806694bc98450a18f61851af59f324bede",
+    "format": "wine-release-v2",
+    "lock_sha256": "5c123811cd270b6004d778c8cbd53e9ab0e336e28c6618f7676770b514384325",
+    "model_sha256": "3e5716de513c0fef8a38da21a302cb627ab8355b4179b07ee82d7de0a129d67f",
+    "python": "3.14.3",
+    "revision": 2,
+    "total": 34
+  },
+  "previous_manifest_sha256": "9f95cf0c5b0007bf360a6e06ad2691afb72eaae48a8b3805b4710dbd5d54fc97",
+  "checks": [
+    "verified round trip",
+    "changed dataset rejected",
+    "both rounded candidates rejected",
+    "prior release preserved",
+    "quality threshold boundary",
+    "wrong key rejected",
+    "changed payload rejected",
+    "signed wrong shape rejected",
+    "oversize file rejected",
+    "duplicate field rejected",
+    "nonfinite input rejected",
+    "older signed release rejected",
+    "modified manifest rejected",
+    "publication failure preserved previous file",
+    "extra newline in candidate rejected"
+  ]
+}

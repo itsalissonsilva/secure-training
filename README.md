@@ -16,6 +16,28 @@ I used CPython 3.14.3. The project supports CPython 3.13 and 3.14. With [uv](htt
 uv sync --locked --no-build
 ```
 
+### Reproduce the checks
+
+To try the pipeline without managing a key, run the following command after installing the dependencies. [check.py](check.py) generates a temporary key in memory and runs the checks in a temporary directory. It prints a JSON report to the terminal.
+
+```sh
+uv run --offline --no-sync python check.py
+```
+
+In my [reference run](check-result.json) the model classified 31 of the 34 validation samples correctly. I then rounded all 39 coordinates of the three centers, leaving the means and scales alone. When I kept one decimal place I got the same prediction for every sample, although the file had changed from 1,406 to 809 bytes.
+
+| Coordinates | Correct | Labels that changed | Release decision |
+| --- | ---: | ---: | --- |
+| Original | 31/34 | 0 | Signed |
+| One decimal place | 31/34 | 0 | Rejected |
+| Whole numbers | 31/34 | 2 | Rejected |
+
+Rounding to whole numbers cost me a correct prediction on sample 5 and corrected a mistake on sample 14. These two changes canceled each other out in the accuracy score. The release job caught both versions when it compared the candidate with its own fit.
+
+![The closest class changes from 0 to 1 for sample 5 and from 2 to 1 for sample 14 when I round the centers to whole numbers.](figures/secure-distances.png)
+
+The report also includes the confusion matrix, the two samples' distances to each center and the digests of two revisions of the same classifier. Both revisions have the same model digest. Their manifest digests differ because the revision number is part of the signed document. Changing the Python version, source bytes or lockfile can also change the manifest digest, so use the one printed by your own release job.
+
 ## Train, release and predict
 
 Create a private working directory outside the checkout. In Bash use `WORK=$(mktemp -d)`. In PowerShell 7 use the following commands.
