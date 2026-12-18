@@ -1,0 +1,64 @@
+# Secure Training Pipeline
+
+In building this MLSecOps pipeline I wanted to be able to trace the classifier used for inference back to the data and code I had used to train it. I assumed that anyone who could replace the file containing the model could also replace a checksum saved in the same directory, so I had the release process repeat the fit from the training code and data it already had. The only file it needs from the trainer is the candidate model.
+
+![Training passes a candidate to the release process, which repeats the fit and signs a manifest. Inference checks the release against a public key and an approved digest.](figures/secure-training-overview.svg)
+
+I chose a nearest-centroid classifier because I could repeat the fit locally and compare every parameter. For each of the 13 measurements in the [Wine dataset](#data) I calculated the mean and standard deviation over the 144 training samples, then averaged the standardized measurements separately for each of the three cultivars. To classify a new sample I apply the same transformation and take the class whose center is closest in Euclidean distance.
+
+The file I pass from training to release contains the means, scales and three class centers as numbers in JSON, together with a format identifier and the digest of the dataset. The function that makes the prediction lives in [pipeline.py](pipeline.py). This way I can read the parameters without asking Python to reconstruct an object from a [pickle file](https://docs.python.org/3/library/pickle.html#module-pickle).
+
+## Run locally
+
+I used CPython 3.14.3. The project supports CPython 3.13 and 3.14. With [uv](https://docs.astral.sh/uv/) installed, run the following command from the repository root to install the versions in [uv.lock](uv.lock) using wheels.
+
+```sh
+uv sync --locked --no-build
+```
+
+## Train, release and predict
+
+Create a private working directory outside the checkout. In Bash use `WORK=$(mktemp -d)`. In PowerShell 7 use the following commands.
+
+```powershell
+$path = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$WORK = (New-Item -ItemType Directory -Path $path).FullName
+```
+
+From either shell, fit the classifier and write the candidate into that directory.
+
+```sh
+uv run --offline --no-sync python pipeline.py train "$WORK/candidate.json"
+```
+
+For the release step, generate a temporary password-protected Ed25519 key with OpenSSL 3. Enter its password at the prompts. Only the release process needs the private key.
+
+```sh
+openssl genpkey -algorithm ED25519 -aes-256-cbc -out "$WORK/private.pem"
+openssl pkey -in "$WORK/private.pem" -pubout -out "$WORK/public.pem"
+uv run --offline --no-sync python pipeline.py promote "$WORK/candidate.json" "$WORK/private.pem" "$WORK/release.json" --revision 2
+```
+
+Copy the `manifest_sha256` value printed by `promote` into `APPROVED`. In Bash use `read -r APPROVED` and in PowerShell use `$APPROVED = Read-Host`, then paste the digest and press Enter. In a deployment the public key and this digest have to reach the service through trusted configuration independent of the file it is about to load.
+
+```sh
+uv run --offline --no-sync python pipeline.py predict "$WORK/release.json" "$WORK/public.pem" --expected-manifest "$APPROVED" 13.24 2.59 2.87 21 118 2.8 2.69 0.39 1.82 4.32 1.04 2.93 735
+```
+
+These are the measurements for validation sample 5. The expected class is `0`. Discard the temporary files and key after the example.
+
+## What the release checks
+
+![The release job rejects a mismatch or accuracy below 85%. The prediction service rejects a release that fails verification.](figures/secure-training-pipeline.svg)
+
+Before signing anything, `promote` verifies the SHA-256 digest of [wine.csv](wine.csv), repeats training and compares the candidate with the result byte for byte. I set the minimum validation accuracy to 85%, which means that at least 29 of the 34 samples have to be classified correctly. The job signs the manifest using [Ed25519](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/). The manifest records the revision, validation counts and Python version along with the SHA-256 digests of the model, dataset, training script and lockfile.
+
+The service checks the signature over the exact manifest bytes and compares their digest with the one I approved. I need both checks because an earlier release may still have a valid signature. The service then verifies the manifest fields and model digest before decoding the parameters. It limits the size of the envelope to 32 KiB and rejects duplicate JSON fields, unexpected dimensions and nonfinite measurements.
+
+The commands here run under one account. In a deployment I would keep the training process from changing the release job's inputs, accessing its signing key or editing the service configuration. If both fits use the same faulty code or poisoned data they can agree exactly. Recording the lockfile digest also tells me which file the release job read, without establishing which packages were running on that machine.
+
+## Data
+
+S. Aeberhard and M. Forina (1992), [Wine](https://archive.ics.uci.edu/dataset/109/wine), UCI Machine Learning Repository, [doi:10.24432/C5PC7J](https://doi.org/10.24432/C5PC7J). The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I used the [scikit-learn distribution](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html) with a metadata row, zero-based class labels in the last column and LF line endings.
+
+The measurement order is alcohol, malic acid, ash, alcalinity of ash, magnesium, total phenols, flavanoids, nonflavanoid phenols, proanthocyanins, color intensity, hue, OD280/OD315 of diluted wines and proline. Within each class I shuffled the rows with seed `17 + class_label` and reserved the first fifth, rounded down, for validation.

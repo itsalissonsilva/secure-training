@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+pipeline.py text eol=lf
+uv.lock text eol=lf
+wine.csv text eol=lf

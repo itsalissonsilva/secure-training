@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 530" width="1080" height="530" role="img" aria-labelledby="name description">
+  <title id="name">Model release protocol</title>
+  <desc id="description">The trainer sends a numeric model to the release job, which independently rebuilds it from the pinned CSV. An exact match with sufficient validation accuracy can be signed. Inference verifies the signature, approved manifest digest, model digest and schema before predicting.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#1a2028"/>
+    </marker>
+    <marker id="transfer" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#134e8b"/>
+    </marker>
+    <style>
+      text{font-family:"Times New Roman",Times,serif;text-anchor:middle;font-size:27px;fill:#171b21}
+      .job{font-size:33px;font-weight:bold}
+      .file{font-family:"Courier New",monospace;font-weight:bold;font-size:23px;fill:#134e8b}
+      .input{font-size:23px;font-style:italic;fill:#3c424a}
+      .flow{fill:none;stroke:#1a2028;stroke-width:2.2;marker-end:url(#arrow)}
+      .send{fill:none;stroke:#134e8b;stroke-width:2.6;marker-end:url(#transfer)}
+    </style>
+  </defs>
+  <rect width="1080" height="530" fill="#fff"/>
+  <path d="M28 25H1052 M28 505H1052" stroke="#161a1f" stroke-width="2.6"/>
+  <path d="M28 88H1052" stroke="#161a1f" stroke-width="1.4"/>
+  <text class="job" x="156" y="67">Training</text>
+  <text class="job" x="540" y="67">Release</text>
+  <text class="job" x="924" y="67">Inference</text>
+  <text class="input" x="156" y="126">Pinned data and code</text>
+  <text class="input" x="540" y="126">Pinned inputs, private key</text>
+  <text class="input" x="924" y="126">Public key, approved hash</text>
+  <path class="flow" d="M156 141V175"/>
+  <path class="flow" d="M540 141V175"/>
+  <path class="flow" d="M924 141V175"/>
+  <text x="924" y="204">Load trust policy</text>
+  <path class="flow" d="M924 217V418"/>
+  <text x="156" y="204">Fit on 144 rows</text>
+  <text x="540" y="204">Rebuild model</text>
+  <path class="send" d="M156 217V255H540"/>
+  <text class="file" x="348" y="242">candidate.json</text>
+  <text class="input" x="348" y="284">1,406 bytes</text>
+  <path class="flow" d="M540 217V286"/>
+  <text x="540" y="315">Compare bytes</text>
+  <text x="540" y="347">Check accuracy</text>
+  <path class="flow" d="M540 359V380"/>
+  <text x="540" y="410">Sign manifest</text>
+  <path class="send" d="M540 420V448H834"/>
+  <text class="file" x="705" y="435">release.json</text>
+  <text class="input" x="705" y="480">2,591 bytes</text>
+  <text x="924" y="449">Verify release</text>
+  <text x="924" y="481">Predict class</text>
+</svg>
