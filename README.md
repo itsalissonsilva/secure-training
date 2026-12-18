@@ -79,6 +79,28 @@ The service checks the signature over the exact manifest bytes and compares thei
 
 The commands here run under one account. In a deployment I would keep the training process from changing the release job's inputs, accessing its signing key or editing the service configuration. If both fits use the same faulty code or poisoned data they can agree exactly. Recording the lockfile digest also tells me which file the release job read, without establishing which packages were running on that machine.
 
+## How often to verify the model
+
+I compared two ways of serving the same 34 samples. In one case I verified the release once and kept the model in memory for the batch. In the other I reopened the file and repeated all the checks for each sample. I alternated the order of the two measurements and checked that both returned the same labels.
+
+![Across 100 batches, the median time for 34 predictions was 2.739 ms with one verification and 57.065 ms with verification for each row.](figures/secure-timing.png)
+
+In the [original run](timings.csv) the median time per batch was 2.739 ms with one verification and 57.065 ms when I repeated the checks. I included the time spent reading and decoding the file, so the measurements also depend on the machine and its filesystem.
+
+When I load the model once, every prediction in the batch uses the same parameters even if a new file arrives halfway through. A service that keeps that copy in memory needs a separate way to learn when the approved release changes.
+
+To repeat the measurement, run [benchmark.py](benchmark.py) in the training environment. It skips five warm-up rounds and saves the next 100 in nanoseconds. The command below leaves the original measurements intact.
+
+```sh
+uv run --offline --no-sync python benchmark.py local-timings.csv
+```
+
+I kept Matplotlib out of the training environment. To regenerate both PNG figures from the recorded data, run [plot.py](plot.py) in a separate environment with Matplotlib 3.10.8 installed.
+
+```sh
+python plot.py
+```
+
 ## Data
 
 S. Aeberhard and M. Forina (1992), [Wine](https://archive.ics.uci.edu/dataset/109/wine), UCI Machine Learning Repository, [doi:10.24432/C5PC7J](https://doi.org/10.24432/C5PC7J). The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I used the [scikit-learn distribution](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html) with a metadata row, zero-based class labels in the last column and LF line endings.
