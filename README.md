@@ -38,6 +38,16 @@ Rounding to whole numbers cost me a correct prediction on sample 5 and corrected
 
 The report also includes the confusion matrix, the two samples' distances to each center and the digests of two revisions of the same classifier. Both revisions have the same model digest. Their manifest digests differ because the revision number is part of the signed document. Changing the Python version, source bytes or lockfile can also change the manifest digest, so use the one printed by your own release job.
 
+### Test the command line
+
+I wanted to check what would happen if I gave the prediction service an older file whose signature it could still verify. [test_cli.py](test_cli.py) runs the three commands in separate processes, using a fresh key pair for each test. For the release command I replace the interactive password prompt in the test so the command can read the passphrase from a pipe and decrypt the temporary key.
+
+```sh
+uv run --offline --no-sync python -m unittest -v
+```
+
+Both releases give class `0` for sample 5 when I supply the digest that belongs to each one. When I keep the digest of the second release and supply the first file, the command exits without returning a prediction. The tests also check that a change to the candidate leaves the last approved release usable and that a failed file replacement leaves no temporary file behind.
+
 ## Train, release and predict
 
 Create a private working directory outside the checkout. In Bash use `WORK=$(mktemp -d)`. In PowerShell 7 use the following commands.
