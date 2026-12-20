@@ -99,10 +99,24 @@ In the [original run](timings.csv) the median time per batch was 2.739 ms with o
 
 When I load the model once, every prediction in the batch uses the same parameters even if a new file arrives halfway through. A service that keeps that copy in memory needs a separate way to learn when the approved release changes.
 
+I ran the two versions on the same batch in each round, so I could also compare them in pairs. I subtracted the time for one verification from the time for 34 verifications in each round and took the median of those 100 differences. Verifying once saved a median of 54.139 ms per batch in this run.
+
+To check the recorded measurements, run [timing_summary.py](timing_summary.py) with Python 3.13 or 3.14. It uses only the standard library and reads the CSV next to the script by default. For each measurement it reports the median and the 95th percentile in milliseconds. For 100 rounds the latter is the 95th value after sorting the times from shortest to longest.
+
+```sh
+python timing_summary.py
+```
+
 To repeat the measurement, run [benchmark.py](benchmark.py) in the training environment. It skips five warm-up rounds and saves the next 100 in nanoseconds. The command below leaves the original measurements intact.
 
 ```sh
 uv run --offline --no-sync python benchmark.py local-timings.csv
+```
+
+You can also read the measurements from your own run. The optional `--json` flag prints the results as JSON, including the number of rounds in which each method was faster.
+
+```sh
+python timing_summary.py local-timings.csv --json
 ```
 
 I kept Matplotlib out of the training environment. To regenerate both PNG figures from the recorded data, run [plot.py](plot.py) in a separate environment with Matplotlib 3.10.8 installed.

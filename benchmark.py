@@ -1,16 +1,15 @@
 """Time the local CLI functions after imports, using a temporary signing key."""
 import argparse
 import csv
-import math
 from pathlib import Path
 import platform
-from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from pipeline import HERE, dataset, load_release, predict, promote, train
+from timing_summary import print_summary, summarize
 
 
 def timed(task, *args):
@@ -66,10 +65,7 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     print(platform.system(), platform.machine(), platform.python_version())
-    for name in list(rows[0])[1:]:
-        ms = sorted(row[name] / 1e6 for row in rows)
-        p95 = ms[math.ceil(.95 * len(ms)) - 1]
-        print(f"{name} median {median(ms):.4f} ms, p95 {p95:.4f} ms")
+    print_summary(summarize(args.output))
 
 
 if __name__ == "__main__":
